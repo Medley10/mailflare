@@ -32,7 +32,7 @@ async function toBuffer(value: PutValue): Promise<ArrayBuffer> {
 
 function readMetadata(headers: Headers): { httpMetadata: B2HttpMetadata; customMetadata: Record<string, string> } {
 	const customMetadata: Record<string, string> = {};
-	headers.forEach((value, name) => { if (name.startsWith(META_PREFIX)) customMetadata[name.slice(META_PREFIX.length)] = value; });
+	headers.forEach((value, name) => { if (name.startsWith(META_PREFIX)) customMetadata[name.slice(META_PREFIX.length)] = value.startsWith("utf8:") ? decodeURIComponent(value.slice(5)) : value; });
 	return {
 		httpMetadata: {
 			contentType: headers.get("content-type") ?? undefined,
@@ -104,7 +104,7 @@ export class B2Bucket {
 		if (http.contentType) headers["Content-Type"] = http.contentType;
 		if (http.contentDisposition) headers["Content-Disposition"] = http.contentDisposition;
 		if (http.cacheControl) headers["Cache-Control"] = http.cacheControl;
-		for (const [name, value] of Object.entries(options?.customMetadata ?? {})) headers[`${META_PREFIX}${name.toLowerCase()}`] = value;
+		for (const [name, value] of Object.entries(options?.customMetadata ?? {})) headers[`${META_PREFIX}${name.toLowerCase()}`] = /[^\x00-\x7F]/.test(value) ? `utf8:${encodeURIComponent(value)}` : value;
 		return headers;
 	}
 
