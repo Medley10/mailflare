@@ -38,7 +38,7 @@
 		},
 	],
 	"triggers": {
-		"crons": ["0 2 * * *", "*/5 * * * *"],
+		"crons": ["0 2 * * *", "17 * * * *"],
 	},
 	"ratelimits": [
 		{
@@ -74,7 +74,7 @@
 		"enabled": true,
 		"traces": { "enabled": false },
 	},
-	"upload_source_maps": true,
+	"upload_source_maps": false,
 	"send_email": [
 		{
 			"name": "EMAIL",
